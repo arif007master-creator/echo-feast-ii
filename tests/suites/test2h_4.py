@@ -19,7 +19,7 @@ with sync_playwright() as p:
     ok('daily goals fit their modes',E("DAILY.every(c=>!(c[0]==='secs'&&c[1]>=60&&(!c[3]||c[3].includes('daily'))))"))
     ok('75s daily does not count in Rush, counts in Classic',E("""(()=>{const L=DAILY2,i=L.findIndex(c=>c[0]==='secs');let d;for(let k=1;k<20;k++){d='2030-01-'+String(k).padStart(2,'0');if(dayNo(d)%L.length===i)break}const g={day:d,mode:'daily',frames:5000};checkDaily(g);const a=dailyDone(d);g.mode='classic';state='x';G={};checkDaily(g);const b=dailyDone(d);S.claimed=[];G=null;state='menu';return !a&&b})()"""))
     ok('mission targets capped',E("Array.from({length:600},(_,i)=>mission(i)).every(m=>!(m.s==='best'&&m.n>6||m.s==='secs'&&m.n>150))"))
-    ok('weekly pays once',E("""(()=>{const g={day:today(),ate:9999,seeds:9999,bosses:99,score:99999};const t=S.total;const a=addWeekly(g),b=addWeekly(g);return a===1&&b===0&&S.total===t+100})()"""))
+    ok('weekly pays once',E("""(()=>{const g={day:today(),ate:9999,seeds:9999,bosses:99,score:99999,perfects:99,closes:999,specials:99};const t=S.total;const a=addWeekly(g),b=addWeekly(g);return a===1&&b===0&&S.total===t+100})()"""))
     ok('streak not paid again after clock rollback',E("(()=>{S.last='2999-01-01';S.streak=3;const t=S.total;start();const r=S.total===t;pause();return r})()")); tap('menu')
     w0=E("wallet()");tap('skins');tap('col:trail');tap('buy:comet');ok('buy trail',E("S.own.includes('comet')")and E("wallet()")==w0-150)
     tap('equip:trail:comet');ok('equip trail',E("S.trail==='comet'"));tap('col:theme');tap('buy:abyss');tap('equip:theme:abyss');ok('buy + equip theme',E("S.theme==='abyss'"))
