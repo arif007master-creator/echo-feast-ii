@@ -1,7 +1,7 @@
 # renders every effect through the real output chain and measures peak and length
 import subprocess,base64,re
 from playwright.sync_api import sync_playwright
-names=['click','start','eat','combo','special','power','feast','reversal','ghost','chomp','spawn','wind','tick','near','rare','dare','shield','hit','boss','bosshit','bossdown','level','award','unlock','perfect','win','over']
+names=['click','start','eat','combo','special','power','feast','reversal','ghost','chomp','spawn','wind','tick','near','rare','dare','shield','hit','boss','bosshit','bossdown','level','award','unlock','perfect','win','over','warn','record']
 with sync_playwright() as pw:
     b=pw.chromium.launch();pg=b.new_page();pg.goto('http://localhost:8765/_t.html');pg.wait_for_timeout(600)
     r=pg.evaluate("""async names=>{window.__offline=1;S.sound=1;S.music=0;S.vol=1;S.svol=1;const out={};

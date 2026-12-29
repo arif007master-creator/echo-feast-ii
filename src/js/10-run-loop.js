@@ -3,7 +3,7 @@ function startRain(g){g.rain=Array.from({length:7},(_,i)=>({x:30+roll(g,'rx',g.s
 function events(g){if(g.rainT){g.rainT--;for(let i=g.rain.length-1;i>=0;i--)if(near(g.rain[i],20)){const pts=25*(g.double?2:1);g.score+=pts;sfx('eat',7-g.rain.length);burst(g.rain[i].x,g.rain[i].y,'#ffc940','+'+pts);g.rain.splice(i,1);
    if(!g.rain.length){g.score+=150;g.bonus+=3;shout(g,'CLEAN SWEEP','+150  +3 donuts','#4dffc3');sfx('award')}}if(!g.rainT)g.rain=[]}
  for(const k of['magnet','freeze','double'])if(g[k]===120||g[k]===60)sfx('tick')}
-function closeCall(g,at){g.closeN=g.frames-(g.closeAt??-999)<180?(g.closeN||0)+1:1;g.closeAt=g.frames;g.closes=(g.closes||0)+1;g.closeBest=Math.max(g.closeBest||0,g.closeN);const pts=Math.min(25,5*g.closeN)*(g.double?2:1);g.score+=pts;sfx('near');burst(at.x,at.y-12,'#fff',(g.closeN>1?'CLOSE x'+g.closeN:'CLOSE!')+' +'+pts)}
+function closeCall(g,at){g.closeN=g.frames-(g.closeAt??-999)<180?(g.closeN||0)+1:1;g.closeAt=g.frames;g.closes=(g.closes||0)+1;g.closeBest=Math.max(g.closeBest||0,g.closeN);const pts=Math.min(25,5*g.closeN)*(g.double?2:1);g.score+=pts;sfx('near',g.closeN);if(S.buzz)try{navigator.vibrate(10)}catch(e){}burst(at.x,at.y-12,'#fff',(g.closeN>1?'CLOSE x'+g.closeN:'CLOSE!')+' +'+pts)}
 
 // ===== a run is never lost if the phone closes the game in the background =====
 const RUNKEY=KEY+'.run';
@@ -16,6 +16,8 @@ function record(g){const md=modOf(g);if(md)g.score=Math.round(g.score*md[3]);
  const mk=md&&g.mod+'-'+g.mode,l=md?[S.modBest[mk]||0]:S.scores[g.mode],rec=g.score>(l[0]||0);
  if(md){if(rec)S.modBest[mk]=g.score;l[0]=Math.max(l[0],g.score)}else{l.push(g.score);l.sort((a,b)=>b-a);l.length=Math.min(l.length,5)}
  return{md,l,rec}}
+// leaving a paused run still files its score
+function quit(g){if(!g||g.banked||g.tut!=null)return;if(g.score){record(g);S.games++}bank(g)}
 function recover(){let r;try{r=JSON.parse(localStorage.getItem(RUNKEY))}catch(e){}dropCheckpoint();if(!r||typeof r!=='object')return 0;
  const n=k=>Number.isFinite(r[k])&&r[k]>0?Math.min(1e6,Math.floor(r[k])):0;
  const g={mode:MODES[r.mode]?r.mode:'classic',mod:MODS.some(m=>m[0]===r.mod)?r.mod:'',day:/^\d{4}-\d\d-\d\d$/.test(r.day)?r.day:today(),kills:{},newAch:[],tut:null};
@@ -76,7 +78,8 @@ function draw(){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if
  let n=0;for(const[k,max,nm]of[['shield',1,'SHIELD'],['magnet',420,'MAGNET'],['freeze',240,'FREEZE'],['double',480,'2X']])if(g[k]){const a=6+n++*88,b=H-42;x.fillStyle='#000b';x.fillRect(a,b,84,36);dot(a+17,b+18,13,POW[k][0]);icon(k,a+17,b+18);text(nm,a+34,b+15,POW[k][0],'left',9);text(k==='shield'?'1 HIT':Math.ceil(g[k]/60)+'s',a+34,b+27,'#fff','left',11);x.fillStyle=POW[k][0];x.fillRect(a,b+33,84*Math.min(1,g[k]/max),3)}
  trail(g);const p=g.p,dying=state==='dying'||state==='over';
  const mouth=dying?Math.min(3.14,.2+g.dead/14):.08+Math.abs(Math.sin(f/(g.chomp?3:7)))*(g.chomp?.9:.6),r=g.chomp?15:13.5;
- drawHero(x,heroIdx(),p.x,p.y,r,mouth,g.dir,dying?'defeat':g.cheer?'win':g.chomp?'joy':threat(g)<62?'fear':'',g.dead,dying?undefined:watching(g));
+ const sq=g.chomp&&!dying&&!calm()?Math.sin(g.chomp/18*3.1416)*.16:0;if(sq){x.save();x.translate(p.x,p.y);x.scale(1+sq,1-sq*.7);x.translate(-p.x,-p.y)}
+ drawHero(x,heroIdx(),p.x,p.y,r,mouth,g.dir,dying?'defeat':g.cheer?'win':g.chomp?'joy':threat(g)<62?'fear':'',g.dead,dying?undefined:watching(g));if(sq)x.restore();
  if(S.core&&state!=='menu'&&!dying&&(threat(g)<55||(g.boss&&!g.boss.warn&&!g.feast&&Math.hypot(g.boss.x-p.x,g.boss.y-p.y)<75))){dot(p.x,p.y,3.2,'#160a2e');dot(p.x,p.y,2.2,'#ff2f7a')}
   for(const w of g.waves){x.globalAlpha=Math.max(0,1-w.r/w.max);ring(w.x,w.y,w.r,1,w.col)}x.globalAlpha=1;
  if(zoom>1)x.restore();

@@ -111,3 +111,5 @@ button.modchip{min-height:36px;padding:4px 10px;font:700 12px Body;border:1px so
 .rares{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}.rares button{display:flex;flex-direction:column;align-items:center;min-width:0;font:800 13px Display;background:radial-gradient(circle at 50% 30%,#ffc94033,#140b30 75%);border-color:#ffc94077}.rares button:disabled{opacity:1}.rares button:disabled img{filter:brightness(0) invert(.25)}.rares small{font:500 12px Body}.rares .face{width:76px;height:76px}
 /* phones on their side: actions share one row so content keeps its height */
 @media(orientation:landscape) and (max-height:520px){#dock{flex-direction:row;align-items:stretch;padding-left:var(--s3);padding-right:var(--s3)}#dock>*{flex:1;min-width:0}#dock>.nav{flex:2}#dock>.acts{flex:1.6;grid-template-columns:repeat(2,1fr);gap:4px}button.main,button.play{min-height:48px;font-size:16px;letter-spacing:2px;clip-path:none;border-radius:10px}}
+.hname{display:block}
+.dcard button{display:block;width:100%;margin:8px 0 0}

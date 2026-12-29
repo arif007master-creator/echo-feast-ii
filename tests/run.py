@@ -5,7 +5,7 @@ Usage: python3 tests/run.py [suite ...]"""
 import functools, http.server, pathlib, re, shutil, subprocess, sys, threading
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TMP = ROOT / 'tests' / '.tmp'
-SUITES = ['test_4', 'test2h_4', 'test3_4', 'test4', 'bugs', 'fairness_audio', 'features31', 'features32', 'migration']
+SUITES = ['test_4', 'test2h_4', 'test3_4', 'test4', 'bugs', 'fairness_audio', 'features31', 'features32', 'fuzz', 'features33', 'migration']
 
 shutil.rmtree(TMP, ignore_errors=True)
 (TMP / 'v3').mkdir(parents=True)
