@@ -41,7 +41,9 @@ function sfx(name,n=0){if(!bus||!S.sound||(ac.state!=='running'&&!window.__offli
  case'spawn':voice({f:180,to:520,d:.22,v:.045,w:'sine',echo:1});break;
  case'wind':voice({f:300,to:900,d:.5,v:.05,w:'sawtooth',lp:900,lpto:3000});break;
  case'tick':voice({f:1320,d:.05,v:.05,w:'square',lp:3000});break;
- case'near':hiss({type:'bandpass',f:5000,to:900,d:.16,v:.24});voice({f:1500,to:2100,d:.09,v:.09,w:'sine'});break;
+ case'near':{const p=2**(Math.min(Math.max(n-1,0),5)/6);hiss({type:'bandpass',f:5000,to:900,d:.16,v:.24});voice({f:1500*p,to:2100*p,d:.09,v:.09,w:'sine'})}break;
+ case'warn':{const f=hz(81+n*3);voice({f,d:.07,v:.09,w:'square',lp:3200});voice({f,t:t+.09,d:.09,v:.07,w:'square',lp:3200})}break;
+ case'record':seq([76,81,85,88],'triangle',.065,.1,.28);hiss({t:t+.2,f:7000,d:.25,v:.035});break;
  case'shield':voice({f:900,to:200,d:.35,v:.12,w:'square',lp:2500});hiss({d:.25,v:.1,f:3000});break;
  case'hit':voice({f:160,to:40,d:.3,v:.3,w:'sine'});hiss({type:'lowpass',f:2500,to:200,d:.25,v:.2});break;
  case'boss':[0,.32,.64].forEach(o=>{voice({f:hz(33),t:t+o,d:.3,v:.16,w:'sawtooth',lp:700});voice({f:hz(39),t:t+o,d:.3,v:.09,w:'sawtooth',lp:900})});hiss({type:'lowpass',f:200,to:3000,d:.9,v:.12});break;
